@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <memory>
 #include <new>
 #include <string>
@@ -332,7 +333,11 @@ int main(int argc, char** argv)
     CHECK(navigator.beginUpdate({0, 15000}, 3, newer) == Result::Ok);
     CHECK(navigator.updateStep(nc, 1, ns) == Result::Cancelled);
     ScreenPoint a{-10, 10}, b{110, 10};
-    CHECK(clipSegment(100, 100, a, b) && std::abs(a.x) < 1e-9 && std::abs(b.x - 100) < 1e-9);
+    // ScreenPoint is single precision; fused multiply-add can retain the
+    // rounded intersection parameter's error instead of rounding it to zero.
+    constexpr float clip_tolerance = 8 * std::numeric_limits<float>::epsilon() * 100;
+    CHECK(clipSegment(100, 100, a, b) && std::abs(a.x) <= clip_tolerance && std::abs(b.x - 100) <= clip_tolerance);
+    CHECK(std::abs(a.y - 10) <= clip_tolerance && std::abs(b.y - 10) <= clip_tolerance);
     a = {-10, -10};
     b = {-5, -5};
     CHECK(!clipSegment(100, 100, a, b));

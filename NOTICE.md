@@ -3,7 +3,11 @@
 The display Reader, search implementation and administrative-path helper
 were copied from Trail Mate's working tree on 2026-10-14 (HEAD
 `f38321dbe321fa75ad8089bedd3133726d386997`). They remain under the repository's
-GNU Affero General Public License version 3; LICENSE and COPYRIGHT are preserved.
+MIT License under the copyright holder's authorization dated 2026-12-03.
+LICENSE and COPYRIGHT record that grant. This covers eligible original TMAP
+material, including the owner's originals imported from Trail Mate; it does
+not relicense Trail Mate as a whole or material owned by third parties.
+See THIRD_PARTY_NOTICES.md. Valid earlier grants remain available.
 Working-tree file identities, rather than HEAD alone, establish their origin:
 
 - src/reader.cpp: SHA256 6437D3A926C500EEAEA87AC8BF88A023A9CBA7EF8DB589149B08381118319DB7

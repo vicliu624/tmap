@@ -1,13 +1,12 @@
-Copyright (C) 2026 Liu Weikai
+Copyright (c) 2026 Liu Weikai (Vic Liu)
 
-This project is licensed under the GNU Affero General Public License v3.0
-(AGPLv3).
+The original TMAP code and documentation are available under the MIT License.
+See LICENSE for the full grant, conditions and disclaimer.
 
-Commercial licenses are available for manufacturers, integrators, and
-commercial applications that do not wish to comply with the terms of
-the AGPLv3.
+This owner-authorized grant includes eligible original material imported from
+Trail Mate. It does not change the license of Trail Mate as a whole.
+Third-party works, dependencies and external map/data assets retain their own
+terms; see THIRD_PARTY_NOTICES.md and any more specific source notices.
 
-For commercial use, hardware integration, pre-installed firmware, or
-closed-source products, please contact the author.
-
-No commercial rights are granted by default.
+Valid earlier license grants are not revoked. Existing published source
+archives and their checksums are not rewritten by this change.
