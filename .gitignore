@@ -5,3 +5,22 @@
 __pycache__/
 *.pyc
 AGENTS.local.md
+
+# Local coding-agent instructions and configuration are not release source.
+[Aa][Gg][Ee][Nn][Tt]*.[Mm][Dd]
+[Cc][Ll][Aa][Uu][Dd][Ee]*.[Mm][Dd]
+[Gg][Ee][Mm][Ii][Nn][Ii]*.[Mm][Dd]
+[Ss][Kk][Ii][Ll][Ll].[Mm][Dd]
+copilot-instructions.md
+*.instructions.md
+.codex/
+.claude/
+.cursor/
+.continue/
+.agent/
+.agents/
+.gitnexus/
+.codegraph/
+.mcp.json
+mcp.json
+claude_desktop_config.json
