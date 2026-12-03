@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2026-12-03
+
+- Make the copyright holder's original TMAP code and documentation available
+  under MIT, including eligible original imports from Trail Mate. Retain source
+  provenance, third-party terms and valid earlier grants. Historical release
+  archives are unchanged.
+- Install the license, copyright, provenance and third-party notices with the
+  library even when host producer tools are disabled.
+
 ## 0.2.0 — 2026-10-15
 
 - Persistent route archives with checked leg records, fixed 1 KiB geometry pages,

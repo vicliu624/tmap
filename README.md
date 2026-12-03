@@ -782,5 +782,11 @@ costs. This does not establish physical MCU or PSRAM acceptance.
 
 ## License
 
-AGPL-3.0-only. [LICENSE](LICENSE), [COPYRIGHT](COPYRIGHT) and
-[NOTICE](NOTICE.md) retain source provenance. No relicensing was performed.
+MIT. See [LICENSE](LICENSE), [COPYRIGHT](COPYRIGHT),
+[source provenance](NOTICE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+The copyright holder made the original TMAP code and documentation available
+under MIT on 2026-12-03, including eligible originals imported from Trail Mate.
+Third-party code, dependencies and map/data assets retain their own terms.
+Valid earlier license grants are not revoked; published historical source
+archives and their checksums are unchanged.
