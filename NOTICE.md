@@ -1,5 +1,10 @@
 # Source provenance
 
+Version 0.3.0 adds independent raster codecs and changes public Package/Tile
+layouts and the readTile signature. Its storage extension is original SDK code;
+the historical import hashes and checkpoint descriptions below remain provenance
+records rather than a claim that the current files or ABI are unchanged.
+
 The display Reader, search implementation and administrative-path helper
 were copied from Trail Mate's working tree on 2026-10-14 (HEAD
 `f38321dbe321fa75ad8089bedd3133726d386997`). They remain under the repository's

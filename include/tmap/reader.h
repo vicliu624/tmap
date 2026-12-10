@@ -14,8 +14,12 @@ enum class Status : uint8_t
     Invalid,
     IoError,
     Cancelled,
-    More
+    More,
+    Unsupported,
+    BufferTooSmall
 };
+
+enum class RasterStorage : uint8_t { Raw, Lz4 };
 
 // Implementations perform exact reads. Busy means no output can be consumed.
 // Media replacement must invalidate both the file and its Reader workspace.
@@ -36,10 +40,13 @@ struct Bounds
 struct Package
 {
     std::array<uint8_t, 16> id{}, series{}, build{};
+    // Shared by verified storage conversions; physical build IDs remain distinct.
+    std::array<uint8_t, 16> content_build{};
     uint64_t revision = 0;
     Bounds bounds{};
     uint32_t zoom_mask = 0, capabilities = 0;
     uint16_t specificity = 0;
+    RasterStorage raster_storage = RasterStorage::Raw;
 };
 struct Section
 {
@@ -52,6 +59,8 @@ struct Tile
     uint64_t offset = 0;
     uint32_t bytes = 0, crc = 0;
     uint16_t codec = 0;
+    uint32_t stored_bytes = 0;
+    RasterStorage storage = RasterStorage::Raw;
 };
 struct Poi
 {
@@ -156,7 +165,11 @@ class Reader
     Status layerCoverage(std::array<uint32_t, 13>& zooms);
     Status lookupTile(uint32_t semantic, uint8_t zoom, uint32_t x, uint32_t y, Tile& tile);
     Status lookupAnnotations(uint8_t zoom, uint32_t x, uint32_t y);
-    Status readTile(const Tile& tile, uint8_t* output, size_t capacity);
+    // bytes/codec describe decoded pixels. Compressed input is caller-owned and
+    // must not overlap output. Busy invalidates output; retry the exact read.
+    Status readTile(const Tile& tile, uint8_t* output, size_t capacity,
+                    uint8_t* encoded = nullptr, size_t encoded_capacity = 0);
+    static constexpr size_t rasterInputBound(size_t decoded) { return decoded + decoded / 255 + 16; }
     Status readPoi(uint64_t row, Poi& output);
     Status findPoi(const std::array<uint8_t, 16>& id, Poi& output);
     Status visitAnnotations(uint8_t zoom, uint32_t x, uint32_t y, AnnotationVisitor visitor, void* context);
@@ -180,6 +193,7 @@ class Reader
 
   private:
     Status openUnified(RandomAccessFile& file);
+    Status rasterStorageHeader(const uint8_t* header);
     friend class LegacyAdministrativeQuery;
     enum class KeyKind : uint8_t
     {

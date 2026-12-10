@@ -4,7 +4,7 @@ Portable C++17 library for embedded offline maps, vector contours, elevation
 analysis and foot/bicycle routing. Located independently of Trail Mate; no
 Trail Mate sources or dependencies are required for a normal build.
 
-**0.2.0 is an experimental pre-release.** The portable core and host producers
+**0.3.0 is an experimental pre-release.** The portable core and host producers
 are tested on real map files and cross-compiled for ESP32-S3/C3. Physical MCU
 RAM/PSRAM peaks, task-stack watermarks, SD latency and power remain unmeasured.
 Full navigation does not fit every few-KiB MCU. Choose explicit storage budgets
@@ -24,6 +24,9 @@ and inspect the [resource evidence](docs/RESOURCE_ACCEPTANCE.md) before integrat
 
 ## Install and integrate
 
+File-wide Raw/LZ4 raster storage, bounded decoding and legacy compatibility are
+specified in [raster storage modes](docs/RASTER_STORAGE.md).
+
 Download a source archive from [Releases](https://github.com/vicliu624/tmap/releases),
 or clone this repository. A desktop build needs CMake 3.20+, a C++17 compiler and
 Python 3 for producer/tests. The embedded core has no Python runtime dependency.
@@ -39,7 +42,7 @@ Use `find_package(tmap CONFIG REQUIRED)` and link `tmap::tmap`, or add the sourc
 with `add_subdirectory`. Embedded consumers should disable desktop tools/tests
 as shown below. `library.json` provides a PlatformIO source-library manifest;
 application file, allocation, scheduler and display adapters remain explicit.
-Use SDK 0.2.0 to read Center's generated maps. See
+Use SDK 0.3.0 for raw and LZ4 maps. Existing v1/v2 raw maps remain readable. See
 [native containers and DEM levels](docs/UNIFIED_MAP.md)
 for format, producer, workspace and compatibility details.
 
@@ -48,7 +51,18 @@ and examples. The [delivery audit](docs/DELIVERY_AUDIT.md) maps implemented feat
 to evidence and remaining boundaries. Historical reports retain the exact
 source/configuration they measured; they are not all current build gates.
 
+## Version compatibility
+
+The SDK follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+During initial 0.x development, minor releases can change the public API/ABI;
+patch releases retain the current minor line. CMake package version checks use
+the same minor boundary. Version 0.3.0 extends public `Package`/`Tile` layouts
+and the `Reader::readTile` signature: rebuild consumers and review compressed
+input workspace ownership. Existing raw map compatibility is separate from
+binary SDK compatibility. SDK 0.3.0 does not imply a new TMAP container major.
+
 ## Real-map evidence
+
 
 The current [persistent-route acceptance](docs/ROUTE_ARCHIVE_EVIDENCE.md) uses
 Center-generated London and Kunming maps and real **20.78 km / 20.27 km** walking

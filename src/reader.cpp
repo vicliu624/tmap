@@ -1,4 +1,5 @@
 #include "tmap/reader.h"
+#include "raster_codec.h"
 
 #include <algorithm>
 #include <cstring>
@@ -185,9 +186,9 @@ Status Reader::open(RandomAccessFile& file)
     const auto* h = bytes.data();
     constexpr uint8_t magic[] = {'T', 'M', 'A', 'P', '\r', '\n', 0x1a, '\n'};
     const auto count = u32(h + 48);
-    if (u16(h + 8) == 2 && u16(h + 10) == 0 && u64(h + 24) == 8) return openUnified(file);
+    if (u16(h + 8) == 2 && u16(h + 10) == 0 && (u64(h + 24) & 8)) return openUnified(file);
     if (std::memcmp(h, magic, 8) || u16(h + 8) != 1 || u16(h + 10) != 0 || u32(h + 12) != 256 ||
-        u32(h + 16) != 0x01020304 || u32(h + 20) != 4096 || (u64(h + 24) & ~UINT64_C(7)) ||
+        u32(h + 16) != 0x01020304 || u32(h + 20) != 4096 ||
         u64(h + 32) != file.size() || u64(h + 40) != 4096 || !count || count > Workspace::kMaxSections ||
         u32(h + 52) != 64 || u32(h + 168) != 1 || u32(h + 172) != 2 || u32(h + 160) != crcWithZero(h, 256, 160))
     {
@@ -197,6 +198,8 @@ Status Reader::open(RandomAccessFile& file)
     std::memcpy(package_.id.data(), h + 56, 16);
     std::memcpy(package_.build.data(), h + 72, 16);
     std::memcpy(package_.series.data(), h + 88, 16);
+    status = rasterStorageHeader(h);
+    if (status != Status::Ok) { close(); return status; }
     package_.revision = u64(h + 104);
     package_.bounds = box(h + 120);
     package_.zoom_mask = u32(h + 136);
@@ -401,17 +404,37 @@ Status Reader::lookupTile(uint32_t semantic, uint8_t zoom, uint32_t x, uint32_t 
     if (status != Status::Ok) return status;
     const auto* d = record.data();
     const auto offset = u64(d);
-    const auto length = u32(d + 8);
-    const auto codec = u16(d + 16);
-    if ((codec != 1 && codec != 2) || length != (codec == 1 ? 131072U : 262144U) || u32(d + 12) != length || u16(d + 18) ||
-        !bounded(offset, length, pixels->length) || pixels->paged) return Status::Invalid;
-    output = {pixels->offset + offset, length, u32(d + 20), codec};
+    const auto stored = u32(d + 8), decoded = u32(d + 12);
+    const auto wire_codec = u16(d + 16);
+    const bool compressed = package_.raster_storage == RasterStorage::Lz4;
+    const auto codec = static_cast<uint16_t>(compressed && wire_codec >= 3 ? wire_codec - 2 : wire_codec);
+    if ((compressed ? (wire_codec != 3 && wire_codec != 4) : (wire_codec != 1 && wire_codec != 2)) ||
+        decoded != (codec == 1 ? 131072U : 262144U) || !stored ||
+        (compressed ? stored > rasterInputBound(decoded) : stored != decoded) || u16(d + 18) ||
+        !bounded(offset, stored, pixels->length) || pixels->paged) return Status::Invalid;
+    output = {pixels->offset + offset, decoded, u32(d + 20), codec, stored, package_.raster_storage};
     return Status::Ok;
 }
-Status Reader::readTile(const Tile& tile, uint8_t* output, size_t capacity)
+Status Reader::readTile(const Tile& tile, uint8_t* output, size_t capacity, uint8_t* encoded, size_t encoded_capacity)
 {
-    if (!isOpen() || !output || capacity < tile.bytes || (tile.bytes != 131072 && tile.bytes != 262144)) return Status::Invalid;
-    const auto status = read(tile.offset, output, tile.bytes);
+    if (!isOpen() || !output || (tile.bytes != 131072 && tile.bytes != 262144) ||
+        tile.codec != (tile.bytes == 131072 ? 1 : 2) || tile.storage != package_.raster_storage) return Status::Invalid;
+    if (capacity < tile.bytes) return Status::BufferTooSmall;
+    Status status;
+    if (tile.storage == RasterStorage::Raw)
+    {
+        if (tile.stored_bytes && tile.stored_bytes != tile.bytes) return Status::Invalid;
+        status = read(tile.offset, output, tile.bytes);
+    }
+    else
+    {
+        if (!tile.stored_bytes || tile.stored_bytes > rasterInputBound(tile.bytes)) return Status::Invalid;
+        if (!encoded || encoded_capacity < tile.stored_bytes) return Status::BufferTooSmall;
+        const auto a = reinterpret_cast<uintptr_t>(encoded), b = reinterpret_cast<uintptr_t>(output);
+        if (a <= b ? b - a < tile.stored_bytes : a - b < tile.bytes) return Status::Invalid;
+        status = read(tile.offset, encoded, tile.stored_bytes);
+        if (status == Status::Ok && !detail::decodeRasterLz4(encoded, tile.stored_bytes, output, tile.bytes)) return Status::Invalid;
+    }
     if (status != Status::Ok) return status;
     return crc32c(output, tile.bytes) == tile.crc ? Status::Ok : Status::Invalid;
 }

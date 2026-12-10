@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased — 2026-12-03
+## 0.3.0 — 2026-12-10
+
+- Add file-wide raw or lossless independent LZ4 raster storage. Compressed maps
+  use LZ4 for every raster tile, with no per-tile raw fallback; existing v1/v2
+  raw maps remain readable. Search and outdoor encodings retain their formats.
+- Add caller-owned bounded compressed input, decoded-length/pixel-format metadata,
+  decoded pixel CRC checks and explicit unsupported/capacity results. Disable
+  the decoder with `TMAP_ENABLE_LZ4=OFF` for raw-only consumers.
+- Preserve storage declarations through native composition and reject mixed-mode
+  raster inputs. Verified storage conversions can retain a content-generation ID
+  independently of the physical build identity.
+- Public `Package`/`Tile` layouts and `Reader::readTile` change in this 0.x minor
+  release. Rebuild consumers. Installed CMake package compatibility now follows
+  minor versions instead of treating every 0.x release as ABI-compatible.
+- Add codec bounds/corruption tests and cross-language storage probes; retain
+  installed-consumer, core-only and embedded compiler resource checks. Board
+  latency, RAM peaks and energy claims still require physical-device measurement.
 
 - Make the copyright holder's original TMAP code and documentation available
   under MIT, including eligible original imports from Trail Mate. Retain source

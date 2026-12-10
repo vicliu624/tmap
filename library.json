@@ -1,6 +1,6 @@
 {
   "name": "tmap",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Portable offline map, vector contour, elevation and routing library",
   "license": "MIT",
   "build": {"includeDir": "include", "srcDir": "src", "flags": "-std=c++17", "srcFilter": ["+<*>", "-<native_file.cpp>", "-<native_route_file.cpp>"]},

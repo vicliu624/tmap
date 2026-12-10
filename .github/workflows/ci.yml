@@ -7,6 +7,7 @@ jobs:
       matrix:
         compiler: [g++, clang++]
         profile: [default, joint]
+        raster: ["ON", "OFF"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -14,10 +15,10 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install lz4==4.4.5 zstandard==0.25.0
       - run: python -m pip install -r tools/requirements-geometry.txt
-      - run: cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DCMAKE_BUILD_TYPE=Release -DTMAP_EMBEDDED_CHECKS=ON -DTMAP_TEST_GEOMETRY=ON
+      - run: cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DCMAKE_BUILD_TYPE=Release -DTMAP_EMBEDDED_CHECKS=ON -DTMAP_TEST_GEOMETRY=ON -DTMAP_ENABLE_LZ4=${{ matrix.raster }}
       - if: matrix.profile == 'joint'
         run: cmake -S . -B build -DTMAP_CACHE_PAGE_BYTES=1024 -DTMAP_PACKAGE_SECTION_SLOTS=37
       - run: cmake --build build
       - run: ctest --test-dir build --output-on-failure
-      - run: cmake -S . -B build-core -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DBUILD_TESTING=OFF -DTMAP_BUILD_EXAMPLES=OFF -DTMAP_NATIVE_FILE=OFF -DTMAP_EMBEDDED_CHECKS=ON
+      - run: cmake -S . -B build-core -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DBUILD_TESTING=OFF -DTMAP_BUILD_EXAMPLES=OFF -DTMAP_NATIVE_FILE=OFF -DTMAP_EMBEDDED_CHECKS=ON -DTMAP_ENABLE_LZ4=${{ matrix.raster }}
       - run: cmake --build build-core

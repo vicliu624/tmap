@@ -38,13 +38,15 @@ Status Reader::openUnified(RandomAccessFile& file)
     const auto meta_offset = u64(h + 144), meta_size = u64(h + 152);
     std::memset(h + 160, 0, 4);
     if (std::memcmp(h, magic, 8) || u16(h + 8) != 2 || u16(h + 10) || u32(h + 12) != 256 ||
-        u32(h + 16) != 0x01020304 || u32(h + 20) != 4096 || u64(h + 24) != 8 ||
+        u32(h + 16) != 0x01020304 || u32(h + 20) != 4096 || !(u64(h + 24) & 8) ||
         u64(h + 32) != file.size() || u64(h + 40) != 4096 || !count || count > 128 || u32(h + 52) != 64 ||
         u32(h + 168) != 1 || u32(h + 172) != 2 || crc32c(h, 256) != expected ||
         (u32(h + 140) & ~31U) || !(u32(h + 140) & 16U) || (u32(h + 176) & ~7U)) return fail(Status::Invalid);
     std::memcpy(package_.id.data(), h + 56, 16);
     std::memcpy(package_.build.data(), h + 72, 16);
     std::memcpy(package_.series.data(), h + 88, 16);
+    status = rasterStorageHeader(h);
+    if (status != Status::Ok) return fail(status);
     package_.revision = u64(h + 104);
     package_.bounds = bounds(h + 120);
     package_.zoom_mask = u32(h + 136);

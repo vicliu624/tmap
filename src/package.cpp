@@ -101,9 +101,9 @@ Result OutdoorPackage::open(RandomAccessFile& file, size_t section_budget)
         page_bytes_ = u32(h + 20);
         if (Reader::crc32c(h, 256) != expected || u32(h + 12) != 256 || u32(h + 16) != 0x01020304 ||
             (page_bytes_ != 1024 && page_bytes_ != 2048 && page_bytes_ != 4096) ||
-            (u64(h + 24) != 0 && u64(h + 24) != 8) || u64(h + 32) != file.size() || u64(h + 40) != page_bytes_ || u32(h + 52) != 64) return fail(Result::Invalid);
+            (u64(h + 24) != 0 && u64(h + 24) != 8 && u64(h + 24) != 24) || u64(h + 32) != file.size() || u64(h + 40) != page_bytes_ || u32(h + 52) != 64) return fail(Result::Invalid);
         const auto count = u32(h + 48), directory_crc = u32(h + 164), required = u32(h + 140);
-        const bool unified = u64(h + 24) == 8;
+        const bool unified = (u64(h + 24) & 8) != 0;
         if (!count || count > (unified ? 128U : 64U)) return fail(Result::Invalid);
         if ((!unified && count > PackageWorkspace::kSections) || page_bytes_ > PackageWorkspace::kPageBytes) return fail(Result::BudgetExceeded);
         if (required & ~(unified ? 31U : 15U)) return fail(Result::Unsupported);
